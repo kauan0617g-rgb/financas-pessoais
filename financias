@@ -1,1 +1,182 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meu Controle Financeiro</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <h1>Finanças Pessoais</h1>
+    </header>
+    
+    <main class="container">
+        <!-- Painel de Saldos -->
+        <section class="saldos">
+            <div class="card">
+                <h3>Entradas</h3>
+                <p id="total-entradas">R$ 0,00</p>
+            </div>
+            <div class="card">
+                <h3>Saídas</h3>
+                <p id="total-saidas">R$ 0,00</p>
+            </div>
+            <div class="card">
+                <h3>Saldo Atual</h3>
+                <p id="saldo-total">R$ 0,00</p>
+            </div>
+        </section>
 
+        <!-- Formulário -->
+        <section class="novo-item">
+            <h2>Nova Transação</h2>
+            <form id="form-transacao">
+                <input type="text" id="descricao" placeholder="Descrição (ex: Sorvete, Almoço)" required>
+                <input type="number" id="valor" placeholder="Valor (R$)" step="0.01" required>
+                <select id="tipo">
+                    <option value="entrada">Entrada (+)</option>
+                    <option value="saida">Saída (-)</option>
+                </select>
+                <button type="submit">Adicionar</button>
+            </form>
+        </section>
+
+        <!-- Extrato -->
+        <section class="extrato">
+            <h2>Histórico</h2>
+            <ul id="lista-transacoes"></ul>
+        </section>
+    </main>
+
+    <script src="app.js"></script>
+body {
+    font-family: Arial, sans-serif;
+    background-color: #f4f6f9;
+    margin: 0;
+    padding: 20px;
+}
+.container {
+    max-width: 600px;
+    margin: 0 auto;
+}
+.saldos {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+.card {
+    background: #fff;
+    padding: 15px;
+    border-radius: 8px;
+    flex: 1;
+    text-align: center;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    background: #fff;
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+input, select, button {
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+}
+button {
+    background-color: #2b6cb0;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+    border: none;
+}
+button:hover {
+    background-color: #1a365d;
+}
+ul {
+    list-style: none;
+    padding: 0;
+}
+li {
+    background: white;
+    padding: 12px;
+    margin-bottom: 8px;
+    border-radius: 4px;
+    display: flex;
+    justify-content: space-between;const form = document.getElementById('form-transacao');
+const lista = document.getElementById('lista-transacoes');
+const totalEntradasEl = document.getElementById('total-entradas');
+const totalSaidasEl = document.getElementById('total-saidas');
+const saldoTotalEl = document.getElementById('saldo-total');
+
+// Busca as transações salvas ou inicia uma lista vazia
+let transacoes = JSON.parse(localStorage.getItem('transacoes')) || [];
+
+function atualizarPainel() {
+    const valores = transacoes.map(t => t.valor);
+    
+    const entradas = transacoes
+        .filter(t => t.tipo === 'entrada')
+        .reduce((soma, t) => soma + t.valor, 0);
+
+    const saidas = transacoes
+        .filter(t => t.tipo === 'saida')
+        .reduce((soma, t) => soma + t.valor, 0);
+
+    const total = entradas - saidas;
+
+    totalEntradasEl.textContent = `R$ ${entradas.toFixed(2)}`;
+    totalSaidasEl.textContent = `R$ ${saidas.toFixed(2)}`;
+    saldoTotalEl.textContent = `R$ ${total.toFixed(2)}`;
+}
+
+function adicionarNaTela(transacao) {
+    const li = document.createElement('li');
+    const classe = transacao.tipo === 'entrada' ? 'positivo' : 'negativo';
+    const sinal = transacao.tipo === 'entrada' ? '+' : '-';
+
+    li.innerHTML = `
+        ${transacao.descricao} 
+        <span style="color: ${transacao.tipo === 'entrada' ? 'green' : 'red'}">
+            ${sinal} R$ ${transacao.valor.toFixed(2)}
+        </span>
+    `;
+    lista.appendChild(li);
+}
+
+function inicializar() {
+    lista.innerHTML = '';
+    transacoes.forEach(adicionarNaTela);
+    atualizarPainel();
+}
+
+form.addEventListener('submit', function(e) {
+    e.preventDefault();
+
+    const novaTransacao = {
+        id: Math.random().toString(36).substr(2, 9),
+        descricao: document.getElementById('descricao').value,
+        valor: parseFloat(document.getElementById('valor').value),
+        tipo: document.getElementById('tipo').value
+    };
+
+    transacoes.push(novaTransacao);
+    localStorage.setItem('transacoes', JSON.stringify(transacoes));
+
+    adicionarNaTela(novaTransacao);
+    atualizarPainel();
+
+    form.reset();
+});
+
+inicializar();
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+}
+
+</body>
+</html>
